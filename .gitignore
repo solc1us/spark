@@ -43,6 +43,16 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/.kotlin/
 
 # Widget Preview related
 .widget_preview/
+
+# Spark local API
+backend/node_modules/
+backend/uploads/
+backend/coverage/
+backend/dist/
+.env
+.env.*
+!.env.example

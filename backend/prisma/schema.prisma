@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String           @id @default(cuid())
+  name         String
+  email        String           @unique
+  passwordHash String           @map("password_hash")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  vehicles     Vehicle[]
+  sessions     ParkingSession[]
+
+  @@map("users")
+}
+
+model Vehicle {
+  id         String           @id @default(cuid())
+  userId     String           @map("user_id")
+  user       User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  name       String
+  type       String
+  plate      String
+  color      String
+  isPrimary  Boolean          @default(false) @map("is_primary")
+  archivedAt DateTime?        @map("archived_at") @db.Timestamptz(3)
+  sessions   ParkingSession[]
+
+  @@unique([userId, plate])
+  @@unique([id, userId])
+  @@map("vehicles")
+}
+
+model City {
+  id        String           @id @default(cuid())
+  name      String           @unique
+  latitude  Float
+  longitude Float
+  places    ParkingPlace[]
+  sessions  ParkingSession[]
+
+  @@map("cities")
+}
+
+model ParkingPlace {
+  id        String           @id @default(cuid())
+  cityId    String           @map("city_id")
+  city      City             @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  name      String
+  category  String           @default("mall")
+  latitude  Float
+  longitude Float
+  sessions  ParkingSession[]
+
+  @@unique([cityId, category, name])
+  @@unique([id, cityId])
+  @@map("parking_places")
+}
+
+model ParkingSession {
+  id                 String         @id @default(cuid())
+  userId             String         @map("user_id")
+  user               User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  vehicleId          String         @map("vehicle_id")
+  vehicle            Vehicle        @relation(fields: [vehicleId, userId], references: [id, userId], onDelete: Restrict)
+  cityId             String         @map("city_id")
+  city               City           @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  placeId            String?        @map("place_id")
+  place              ParkingPlace?  @relation(fields: [placeId, cityId], references: [id, cityId], onDelete: Restrict)
+  mode               String
+  category           String?
+  placeName          String?        @map("place_name")
+  environment        String
+  floor              String?
+  zone               String?
+  pillar             String?
+  notes              String?
+  latitude           Float
+  longitude          Float
+  locationSource     String         @map("location_source")
+  tariffType         String         @map("tariff_type")
+  flatFee            Int?           @map("flat_fee")
+  firstHour          Int?           @map("first_hour")
+  nextHour           Int?           @map("next_hour")
+  maxPerSession      Int?           @map("max_per_session")
+  reminderAt         DateTime?      @map("reminder_at") @db.Timestamptz(3)
+  status             String         @default("active")
+  startedAt          DateTime       @default(now()) @map("started_at") @db.Timestamptz(3)
+  completedAt        DateTime?      @map("completed_at") @db.Timestamptz(3)
+  finalEstimatedCost Int?           @map("final_estimated_cost")
+  photos             ParkingPhoto[]
+
+  @@index([userId, status, completedAt])
+  @@map("parking_sessions")
+}
+
+model ParkingPhoto {
+  id         String         @id @default(cuid())
+  sessionId  String         @map("session_id")
+  session    ParkingSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  kind       String
+  storageKey String         @unique @map("storage_key")
+  mimeType   String         @map("mime_type")
+
+  @@unique([sessionId, kind])
+  @@map("parking_photos")
+}
