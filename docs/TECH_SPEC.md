@@ -4,7 +4,7 @@
 
 **Platform:** Android (Flutter + Dart)
 
-**Data:** PostgreSQL lokal milik tim melalui REST API Express.js dan Prisma. Provider mengelola state Flutter.
+**Data:** PostgreSQL lokal milik tim melalui REST API NestJS dengan TypeScript dan Prisma. Provider mengelola state Flutter.
 
 **Status:** Phase 0 UAS · Rancangan teknis per 24 Desember 2026. Implementasi UTS menjadi titik awal.
 
@@ -32,7 +32,7 @@ Prioritas mengikuti PRD. Setelah alur utama tersedia, tim melengkapi pencarian k
 
 Kamera, GPS, peta dan notifikasi menggunakan perangkat Android. Foto lokal dipakai untuk pratinjau. Setelah penyimpanan berhasil, aplikasi dapat mengambil foto melalui API.
 
-Untuk demo, komputer tim menjalankan Express.js dan PostgreSQL secara lokal. Ponsel hanya perlu menjangkau API. Akses internet diperlukan untuk tile peta dan petunjuk arah eksternal.
+Untuk demo, komputer tim menjalankan NestJS dengan TypeScript dan PostgreSQL secara lokal. Ponsel hanya perlu menjangkau API. Akses internet diperlukan untuk tile peta dan petunjuk arah eksternal.
 
 ## 2. System Architecture
 
@@ -62,7 +62,7 @@ Alur data:
 | Mobile UI | Flutter / Dart untuk Android |
 | State Management | Provider / ChangeNotifier |
 | Initial Data | Migrasi dan seed PostgreSQL dari `backend/prisma/` |
-| Runtime Data | PostgreSQL lokal melalui Prisma, REST API Express.js dan Dio di Flutter |
+| Runtime Data | PostgreSQL lokal melalui Prisma, REST API NestJS dengan TypeScript dan Dio di Flutter |
 | Login / Register | JWT dari backend dan Flutter Secure Storage untuk token |
 | Maps | `flutter_map` dengan tile OpenStreetMap |
 | Coordinates | `latlong2` |
@@ -121,7 +121,7 @@ Routing tetap menggunakan Navigator dan named routes. Notifikasi membawa ID sesi
 
 **Backend dan database lokal**
 
-Express.js memisahkan router dan operasi fitur di `backend/src/modules/<modul>/`. Server memeriksa JWT, memvalidasi input dan mengakses database lewat Prisma. [Kontrak API](contracts/API.md) menetapkan 17 endpoint. Diagram berikut menunjukkan keterkaitan enam tabel. Relasi tempat bersifat opsional untuk input manual.
+NestJS dengan TypeScript memisahkan controller, service, dan operasi fitur di `backend/src/modules/<modul>/`. Server memeriksa JWT, memvalidasi input dan mengakses database lewat Prisma. [Kontrak API](contracts/API.md) menetapkan 17 endpoint. Diagram berikut menunjukkan keterkaitan enam tabel. Relasi tempat bersifat opsional untuk input manual.
 
 ```mermaid
 erDiagram
@@ -427,7 +427,7 @@ Gunakan ukuran foto yang wajar setelah pengujian pada perangkat target. Simpan `
 | Fase UAS | Kegiatan | Penanggung jawab |
 |---|---|---|
 | 0 | Revisi dokumen, kebutuhan, ERD, pembagian file dan kontrak API | Jeremy |
-| 1 | Fondasi Flutter dan Express, PostgreSQL lokal, migrasi, seed, konfigurasi dan health check | Jeremy |
+| 1 | Fondasi Flutter dan NestJS dengan TypeScript, PostgreSQL lokal, migrasi, seed, konfigurasi dan health check | Jeremy |
 | 2 | Implementasi paralel alur utama tiap modul | Lima anggota |
 | 3 | Penyelesaian fitur lanjutan dan integrasi API | Lima anggota |
 | 4 | Review PR, pengujian lintas modul dan perbaikan pemilik modul | Jeremy dan tim |
@@ -523,7 +523,7 @@ Keputusan baseline:
 - Provider per fitur mengelola tampilan dan draft. Server menjadi sumber data sesi.
 - Shared models User, City, Mall, ParkingSession, serta ParkingDraft sebagai kontrak lintas halaman.
 - Seed PostgreSQL untuk data awal dan fixture terpisah untuk pengujian.
-- REST API Express.js, Prisma, JWT dan PostgreSQL lokal yang dikelola sendiri.
+- REST API NestJS dengan TypeScript, Prisma, JWT dan PostgreSQL lokal yang dikelola sendiri.
 - Foto lokal serta integrasi nyata kamera, GPS, Maps, dan local notifications.
 - Seluruh Must Have, dua metode pencatatan, ID FR, serta prioritas MoSCoW tetap mengacu pada PRD.
 - Akses riwayat memerlukan server. Foto tersimpan pada direktori server tim.

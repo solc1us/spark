@@ -7,4 +7,8 @@ class AppRoutes {
   static const confirmLocation = '/confirm-location';
   static const parkingDetail = '/parking-detail';
   static const parkingHistory = '/parking-history';
+  static const vehicles = '/vehicles';
+  static const vehicleForm = '/vehicle-form';
+  static const findVehicle = '/find-vehicle';
+  static const statistics = '/statistics';
 }

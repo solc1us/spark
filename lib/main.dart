@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+
+import 'core/providers.dart';
+import 'core/widgets/common.dart';
+import 'routes/uas_routes.dart';
 
 import 'pages/add_parking_page.dart';
 import 'pages/capture_photo_page.dart';
@@ -10,15 +13,12 @@ import 'pages/parking_detail_page.dart';
 import 'pages/parking_history_page.dart';
 import 'pages/register_page.dart';
 import 'routes/app_routes.dart';
-import 'state/app_state.dart';
 import 'services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.initialize();
-  runApp(
-    ChangeNotifierProvider(create: (_) => AppState(), child: const SparkApp()),
-  );
+  runApp(const SparkProviders(child: SparkApp()));
 }
 
 class SparkApp extends StatelessWidget {
@@ -29,11 +29,10 @@ class SparkApp extends StatelessWidget {
     return MaterialApp(
       title: 'Spark – Spot My Park',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
-      ),
+      theme: sparkTheme,
       initialRoute: AppRoutes.login,
       routes: {
+        ...uasRoutes,
         AppRoutes.login: (_) => const LoginPage(),
         AppRoutes.register: (_) => const RegisterPage(),
         AppRoutes.home: (_) => const HomePage(),

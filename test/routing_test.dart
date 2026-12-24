@@ -38,7 +38,13 @@ void main() {
     };
     for (final entry in pages.entries) {
       navigator.pushNamed(entry.key, arguments: 'session-test');
-      await tester.pumpAndSettle();
+      if (entry.key == AppRoutes.confirmLocation) {
+        // The GPS loading indicator animates until the device responds.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      } else {
+        await tester.pumpAndSettle();
+      }
       expect(find.byType(entry.value), findsOneWidget);
       if (entry.key == AppRoutes.parkingDetail) {
         expect(
@@ -56,6 +62,8 @@ void main() {
   testWidgets('login and Home, Detail, History read the same AppState', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final state = AppState();
     addTearDown(state.dispose);
     await tester.pumpWidget(
@@ -64,12 +72,16 @@ void main() {
     final user = mockUsers.first;
     await tester.enterText(find.byType(TextField).at(0), user.email);
     await tester.enterText(find.byType(TextField).at(1), user.password);
-    await tester.tap(find.widgetWithText(TextButton, 'Login'));
+    final loginButton = find.widgetWithText(ElevatedButton, 'Masuk');
+    await tester.ensureVisible(loginButton);
+    await tester.tap(loginButton);
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);
 
     final session = state.activeSessions.first;
-    await tester.tap(find.text(session.id));
+    final sessionCard = find.textContaining('ID: ${session.id}');
+    await tester.ensureVisible(sessionCard);
+    await tester.tap(sessionCard);
     await tester.pumpAndSettle();
     expect(find.byType(ParkingDetailPage), findsOneWidget);
     expect(find.text('active'), findsOneWidget);
@@ -80,11 +92,12 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     navigator.pop();
     await tester.pumpAndSettle();
-    expect(find.text(session.id), findsNothing);
+    expect(sessionCard, findsNothing);
     await tester.tap(find.widgetWithText(TextButton, 'Parking History'));
     await tester.pumpAndSettle();
-    expect(find.text(session.id), findsOneWidget);
-    await tester.tap(find.text(session.id));
+    expect(sessionCard, findsOneWidget);
+    await tester.ensureVisible(sessionCard);
+    await tester.tap(sessionCard);
     await tester.pumpAndSettle();
     expect(find.text('completed'), findsOneWidget);
     navigator.pop();

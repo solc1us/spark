@@ -12,9 +12,9 @@
 | Judul project | Pengembangan Aplikasi Mobile Spark – Spot My Park untuk Pencatatan, Penelusuran, dan Pengingat Lokasi Parkir Kendaraan |
 | Mata kuliah | Pemrograman Perangkat Bergerak |
 | Platform | Android |
-| Framework yang direncanakan | Flutter untuk Android dan Express.js untuk REST API |
+| Framework yang direncanakan | Flutter untuk Android dan NestJS dengan TypeScript untuk REST API |
 | Bahasa pemrograman aplikasi | Dart |
-| Data dan state | PostgreSQL lokal yang dikelola tim melalui Prisma dan Express.js. Flutter menggunakan Provider dan ChangeNotifier. |
+| Data dan state | PostgreSQL lokal yang dikelola tim melalui Prisma dan NestJS dengan TypeScript. Flutter menggunakan Provider dan ChangeNotifier. |
 | Anggota kelompok | 103022400025 - Jeremy Marcelino<br>103022400035 - Petra Panondang Simangunsong<br>103022400043 - Ariz Taufani Aqilah<br>103022400068 - Muhammad Dhaifullah Safarullah<br>103022400070 - Muhammad Meizar Salman |
 | Kelas | SE 48 03 |
 | Status project | Implementasi UTS tersedia. Phase 0 UAS mencakup revisi kebutuhan dan kontrak teknis per 24 Desember 2026. |
@@ -217,7 +217,7 @@ Seluruh fitur Must Have dan Should Have masuk rencana UAS. Urutan ini menunjukka
 | Persyaratan pedoman | Rencana penerapan |
 | --- | --- |
 | Navigation dan Routing | Navigasi delapan halaman UTS meliputi Login, Register, Home, Add Parking, Capture Photo, Confirm Location, Parking Detail, dan Parking History. UAS menambah daftar dan form kendaraan, pencarian kendaraan dan statistik. |
-| Server-based Database | Tim menjalankan PostgreSQL sendiri di komputer lokal. Express.js mengaksesnya melalui Prisma tanpa BaaS. |
+| Server-based Database | Tim menjalankan PostgreSQL sendiri di komputer lokal. NestJS dengan TypeScript mengaksesnya melalui Prisma tanpa BaaS. |
 | API Integration | Flutter mengakses REST API tim untuk autentikasi, kendaraan, katalog, sesi, foto dan statistik. |
 | File Storage | Foto disalin ke direktori aplikasi, dibaca untuk pratinjau dan diunggah saat pengguna menyimpan sesi. |
 | Camera | Kamera digunakan untuk mengambil foto kendaraan atau area parkir saat pengguna membuat catatan baru |
@@ -296,7 +296,7 @@ Tabel ini memetakan target UAS. Bagian 15 memisahkan pekerjaan yang sudah ada di
 
 # 12. Rencana Teknologi dan Data
 
-Flutter dan Dart tetap digunakan untuk Android dengan Provider, kamera, GPS, OpenStreetMap dan notifikasi lokal. Backend Node.js menggunakan Express.js dan Prisma untuk mengakses PostgreSQL lokal yang dikelola tim.
+Flutter dan Dart tetap digunakan untuk Android dengan Provider, kamera, GPS, OpenStreetMap dan notifikasi lokal. Backend Node.js menggunakan NestJS dengan TypeScript dan Prisma untuk mengakses PostgreSQL lokal yang dikelola tim.
 
 Data awal kota dan mall disiapkan melalui seed PostgreSQL. Data contoh UTS dapat dipakai untuk pengembangan dan pengujian. Aplikasi demo mengambil data dari server.
 

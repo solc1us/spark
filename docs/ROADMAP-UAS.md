@@ -12,7 +12,7 @@ Acuan kode adalah [main pada commit 49ca505](https://github.com/solc1us/spark/tr
 
 | Keputusan | Penerapan |
 |---|---|
-| Database utama | PostgreSQL lokal dijalankan dan dikelola tim tanpa BaaS sesuai D.2. Flutter memanggil REST API milik tim. Express.js menggunakan Prisma untuk operasi database dan JWT untuk autentikasi. |
+| Database utama | PostgreSQL lokal dijalankan dan dikelola tim tanpa BaaS sesuai D.2. Flutter memanggil REST API milik tim. NestJS dengan TypeScript menggunakan Prisma untuk operasi database dan JWT untuk autentikasi. |
 | Lingkungan demo | Jalankan API dan PostgreSQL di komputer tim. Arahkan API_BASE_URL Flutter ke alamat API yang dapat dijangkau HP pada jaringan yang sama. Jangan membuka koneksi database langsung dari Flutter. |
 | Repository | Gunakan repo Spark yang sama. Flutter tetap di root. Buat proyek Node.js di `backend/` dengan dependensi dan perintah jalan sendiri. Satu PR dapat mencakup perubahan Flutter dan API yang saling terkait. |
 | Peta dan berbagi | Sesuai klarifikasi kelas, pertahankan OpenStreetMap melalui `flutter_map`. Google Maps URLs dipakai untuk membuka lokasi dan petunjuk jalan kaki eksternal. Tidak perlu Maps SDK Google untuk dua tautan itu. |
@@ -56,10 +56,10 @@ Estimasi **12 hari kerja tim** dengan asumsi lima orang tersedia bersamaan, term
 
 **Backend dan database**
 
-- [ ] Inisialisasi `backend/` untuk Express, Prisma, PostgreSQL, validasi input, dan tes. Sediakan `package.json`, lockfile, `.env.example`, instruksi setup dan endpoint `GET /api/health` yang memeriksa koneksi DB.
+- [ ] Inisialisasi `backend/` untuk NestJS dengan TypeScript, Prisma, PostgreSQL, validasi input, dan tes. Sediakan `package.json`, lockfile, `.env.example`, instruksi setup dan endpoint `GET /api/health` yang memeriksa koneksi DB.
 - [ ] Tambahkan aturan ignore untuk file environment asli, dependensi, upload, dan output build. Simpan migrasi, seed, serta contoh konfigurasi tanpa rahasia. Tiap anggota memakai DB pengembangan sendiri dari migrasi yang sama.
 - [ ] Buat skema inti dan seed dua pengguna, minimal dua kendaraan, dua kota, contoh tempat, sesi aktif dan sesi selesai. Sertakan satu contoh indoor, satu outdoor, dan akun tanpa riwayat sebagai variasi uji.
-- [ ] Buat router kosong per modul dan daftarkan sekali. Sediakan bentuk `req.user.id`, format error, dan cara menjalankan tes dengan identitas uji melalui fixture khusus tes. Route privat tetap menolak akses tanpa autentikasi valid. Petra menyelesaikan middleware produksi pada PR pertama.
+- [ ] Buat controller placeholder per modul dan daftarkan sekali. Sediakan bentuk `req.user.id`, format error, dan cara menjalankan tes dengan identitas uji melalui fixture khusus tes. Route privat tetap menolak akses tanpa autentikasi valid. Petra menyelesaikan guard produksi pada PR pertama.
 - [ ] Siapkan antarmuka penyimpanan foto dan kalkulator tarif agar alur simpan dapat dites terpisah. Tetapkan satu path untuk upload dan satu lokasi untuk aturan biaya akhir.
 
 **Flutter dan UI**
