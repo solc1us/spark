@@ -1,0 +1,540 @@
+{
+  "basePath": "/api",
+  "operations": {
+    "GET /health": {
+      "request": {},
+      "status": 200,
+      "response": {
+        "data": {
+          "database": "ok"
+        }
+      }
+    },
+    "POST /auth/register": {
+      "request": {
+        "name": "Pengguna Demo",
+        "email": "demo@example.test",
+        "password": "<kata_sandi_uji>"
+      },
+      "status": 201,
+      "response": {
+        "data": {
+          "user": {
+            "id": "u1",
+            "name": "Pengguna Demo",
+            "email": "demo@example.test"
+          },
+          "token": "TOKEN_CONTOH_BUKAN_TOKEN_AKTIF"
+        }
+      }
+    },
+    "POST /auth/login": {
+      "request": {
+        "email": "demo@example.test",
+        "password": "<kata_sandi_uji>"
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "user": {
+            "id": "u1",
+            "name": "Pengguna Demo",
+            "email": "demo@example.test"
+          },
+          "token": "TOKEN_CONTOH_BUKAN_TOKEN_AKTIF"
+        }
+      }
+    },
+    "GET /auth/me": {
+      "request": {},
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "u1",
+          "name": "Pengguna Demo",
+          "email": "demo@example.test"
+        }
+      }
+    },
+    "GET /vehicles": {
+      "request": {},
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "v1",
+            "name": "Brio",
+            "type": "car",
+            "plate": "D 1234 ABC",
+            "color": "Putih",
+            "isPrimary": true,
+            "archivedAt": null
+          }
+        ]
+      }
+    },
+    "POST /vehicles": {
+      "request": {
+        "name": "Brio",
+        "type": "car",
+        "plate": "D 1234 ABC",
+        "color": "Putih",
+        "isPrimary": true
+      },
+      "status": 201,
+      "response": {
+        "data": {
+          "id": "v1",
+          "name": "Brio",
+          "type": "car",
+          "plate": "D 1234 ABC",
+          "color": "Putih",
+          "isPrimary": true,
+          "archivedAt": null
+        }
+      }
+    },
+    "GET /vehicles/:id": {
+      "request": {
+        "id": "v1"
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "v1",
+          "name": "Brio",
+          "type": "car",
+          "plate": "D 1234 ABC",
+          "color": "Putih",
+          "isPrimary": true,
+          "archivedAt": null
+        }
+      }
+    },
+    "PATCH /vehicles/:id": {
+      "request": {
+        "id": "v1",
+        "body": {
+          "color": "Abu-abu"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "id": "v1",
+          "name": "Brio",
+          "type": "car",
+          "plate": "D 1234 ABC",
+          "color": "Abu-abu",
+          "isPrimary": true,
+          "archivedAt": null
+        }
+      }
+    },
+    "GET /cities": {
+      "request": {},
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "c1",
+            "name": "Bandung",
+            "latitude": -6.917,
+            "longitude": 107.61
+          }
+        ]
+      }
+    },
+    "GET /places": {
+      "request": {
+        "cityId": "c1"
+      },
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "id": "m1",
+            "name": "Mall Contoh",
+            "cityId": "c1",
+            "category": "mall",
+            "latitude": -6.9147,
+            "longitude": 107.6098
+          }
+        ]
+      }
+    },
+    "POST /sessions": {
+      "request": {
+        "payload": "{\"vehicleId\":\"v1\",\"cityId\":\"c1\",\"mode\":\"structured\",\"category\":\"mall\",\"placeId\":\"m1\",\"environment\":\"indoor\",\"floor\":\"B2\",\"zone\":\"C\",\"pillar\":\"12\",\"notes\":\"Dekat lift utama\",\"latitude\":-6.914744,\"longitude\":107.60981,\"locationSource\":\"manual\",\"tariff\":{\"type\":\"hourly\",\"firstHour\":5000,\"nextHour\":4000,\"maxPerSession\":30000},\"reminderMinutes\":45}",
+        "vehiclePhoto": "<file JPEG>",
+        "landmarkPhoto": "<file JPEG>"
+      },
+      "status": 201,
+      "response": {
+        "data": {
+          "vehicleId": "v1",
+          "cityId": "c1",
+          "mode": "structured",
+          "category": "mall",
+          "placeId": "m1",
+          "environment": "indoor",
+          "floor": "B2",
+          "zone": "C",
+          "pillar": "12",
+          "notes": "Dekat lift utama",
+          "latitude": -6.914744,
+          "longitude": 107.60981,
+          "locationSource": "manual",
+          "tariff": {
+            "type": "hourly",
+            "firstHour": 5000,
+            "nextHour": 4000,
+            "maxPerSession": 30000
+          },
+          "id": "s1",
+          "vehicle": {
+            "id": "v1",
+            "name": "Brio",
+            "type": "car",
+            "plate": "D 1234 ABC",
+            "color": "Putih",
+            "isPrimary": true,
+            "archivedAt": null
+          },
+          "cityName": "Bandung",
+          "placeName": "Mall Contoh",
+          "status": "active",
+          "startedAt": "2026-12-21T03:00:00Z",
+          "completedAt": null,
+          "reminderAt": "2026-12-21T03:45:00Z",
+          "finalEstimatedCost": null,
+          "photos": [
+            {
+              "id": "p1",
+              "kind": "vehicle"
+            },
+            {
+              "id": "p2",
+              "kind": "landmark"
+            }
+          ]
+        }
+      }
+    },
+    "GET /photos/:id": {
+      "request": {
+        "id": "p1"
+      },
+      "status": 200,
+      "contentType": "image/jpeg",
+      "response": "<binary>"
+    },
+    "GET /sessions/:id": {
+      "request": {
+        "id": "s1"
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "vehicleId": "v1",
+          "cityId": "c1",
+          "mode": "structured",
+          "category": "mall",
+          "placeId": "m1",
+          "environment": "indoor",
+          "floor": "B2",
+          "zone": "C",
+          "pillar": "12",
+          "notes": "Dekat lift utama",
+          "latitude": -6.914744,
+          "longitude": 107.60981,
+          "locationSource": "manual",
+          "tariff": {
+            "type": "hourly",
+            "firstHour": 5000,
+            "nextHour": 4000,
+            "maxPerSession": 30000
+          },
+          "id": "s1",
+          "vehicle": {
+            "id": "v1",
+            "name": "Brio",
+            "type": "car",
+            "plate": "D 1234 ABC",
+            "color": "Putih",
+            "isPrimary": true,
+            "archivedAt": null
+          },
+          "cityName": "Bandung",
+          "placeName": "Mall Contoh",
+          "status": "active",
+          "startedAt": "2026-12-21T03:00:00Z",
+          "completedAt": null,
+          "reminderAt": "2026-12-21T03:45:00Z",
+          "finalEstimatedCost": null,
+          "photos": [
+            {
+              "id": "p1",
+              "kind": "vehicle"
+            },
+            {
+              "id": "p2",
+              "kind": "landmark"
+            }
+          ]
+        }
+      }
+    },
+    "PATCH /sessions/:id/reminder": {
+      "request": {
+        "id": "s1",
+        "body": {
+          "reminderAt": "2026-12-21T03:50:00Z"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "vehicleId": "v1",
+          "cityId": "c1",
+          "mode": "structured",
+          "category": "mall",
+          "placeId": "m1",
+          "environment": "indoor",
+          "floor": "B2",
+          "zone": "C",
+          "pillar": "12",
+          "notes": "Dekat lift utama",
+          "latitude": -6.914744,
+          "longitude": 107.60981,
+          "locationSource": "manual",
+          "tariff": {
+            "type": "hourly",
+            "firstHour": 5000,
+            "nextHour": 4000,
+            "maxPerSession": 30000
+          },
+          "id": "s1",
+          "vehicle": {
+            "id": "v1",
+            "name": "Brio",
+            "type": "car",
+            "plate": "D 1234 ABC",
+            "color": "Putih",
+            "isPrimary": true,
+            "archivedAt": null
+          },
+          "cityName": "Bandung",
+          "placeName": "Mall Contoh",
+          "status": "active",
+          "startedAt": "2026-12-21T03:00:00Z",
+          "completedAt": null,
+          "reminderAt": "2026-12-21T03:50:00Z",
+          "finalEstimatedCost": null,
+          "photos": [
+            {
+              "id": "p1",
+              "kind": "vehicle"
+            },
+            {
+              "id": "p2",
+              "kind": "landmark"
+            }
+          ]
+        }
+      }
+    },
+    "PATCH /sessions/:id/complete": {
+      "request": {
+        "id": "s1"
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "vehicleId": "v1",
+          "cityId": "c1",
+          "mode": "structured",
+          "category": "mall",
+          "placeId": "m1",
+          "environment": "indoor",
+          "floor": "B2",
+          "zone": "C",
+          "pillar": "12",
+          "notes": "Dekat lift utama",
+          "latitude": -6.914744,
+          "longitude": 107.60981,
+          "locationSource": "manual",
+          "tariff": {
+            "type": "hourly",
+            "firstHour": 5000,
+            "nextHour": 4000,
+            "maxPerSession": 30000
+          },
+          "id": "s1",
+          "vehicle": {
+            "id": "v1",
+            "name": "Brio",
+            "type": "car",
+            "plate": "D 1234 ABC",
+            "color": "Putih",
+            "isPrimary": true,
+            "archivedAt": null
+          },
+          "cityName": "Bandung",
+          "placeName": "Mall Contoh",
+          "status": "completed",
+          "startedAt": "2026-12-21T03:00:00Z",
+          "completedAt": "2026-12-21T05:35:00Z",
+          "reminderAt": null,
+          "finalEstimatedCost": 13000,
+          "photos": [
+            {
+              "id": "p1",
+              "kind": "vehicle"
+            },
+            {
+              "id": "p2",
+              "kind": "landmark"
+            }
+          ]
+        }
+      }
+    },
+    "GET /sessions": {
+      "request": {
+        "vehicleId": "v1",
+        "from": "2026-12-20T17:00:00Z",
+        "to": "2026-12-21T17:00:00Z",
+        "status": "completed",
+        "sort": "date",
+        "order": "desc"
+      },
+      "status": 200,
+      "response": {
+        "data": [
+          {
+            "vehicleId": "v1",
+            "cityId": "c1",
+            "mode": "structured",
+            "category": "mall",
+            "placeId": "m1",
+            "environment": "indoor",
+            "floor": "B2",
+            "zone": "C",
+            "pillar": "12",
+            "notes": "Dekat lift utama",
+            "latitude": -6.914744,
+            "longitude": 107.60981,
+            "locationSource": "manual",
+            "tariff": {
+              "type": "hourly",
+              "firstHour": 5000,
+              "nextHour": 4000,
+              "maxPerSession": 30000
+            },
+            "id": "s1",
+            "vehicle": {
+              "id": "v1",
+              "name": "Brio",
+              "type": "car",
+              "plate": "D 1234 ABC",
+              "color": "Putih",
+              "isPrimary": true,
+              "archivedAt": null
+            },
+            "cityName": "Bandung",
+            "placeName": "Mall Contoh",
+            "status": "completed",
+            "startedAt": "2026-12-21T03:00:00Z",
+            "completedAt": "2026-12-21T05:35:00Z",
+            "reminderAt": null,
+            "finalEstimatedCost": 13000,
+            "photos": [
+              {
+                "id": "p1",
+                "kind": "vehicle"
+              },
+              {
+                "id": "p2",
+                "kind": "landmark"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "GET /statistics": {
+      "request": {
+        "vehicleId": "v1",
+        "from": "2026-12-20T17:00:00Z",
+        "to": "2026-12-21T17:00:00Z"
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "count": 1,
+          "totalDurationSeconds": 9300,
+          "averageDurationSeconds": 9300,
+          "totalEstimatedCost": 13000,
+          "favoritePlace": "Mall Contoh"
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "status": 401,
+      "response": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Silakan masuk kembali."
+        }
+      }
+    },
+    {
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Data tidak ditemukan."
+        }
+      }
+    },
+    {
+      "status": 409,
+      "response": {
+        "error": {
+          "code": "ACTIVE_SESSION_EXISTS",
+          "message": "Kendaraan masih diparkir."
+        }
+      }
+    },
+    {
+      "status": 422,
+      "response": {
+        "error": {
+          "code": "INVALID_COORDINATES",
+          "message": "Konfirmasi titik parkir."
+        }
+      }
+    },
+    {
+      "status": 500,
+      "response": {
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Proses gagal. Silakan coba lagi."
+        }
+      }
+    },
+    {
+      "status": 503,
+      "response": {
+        "error": {
+          "code": "DATABASE_UNAVAILABLE",
+          "message": "Database belum tersedia."
+        }
+      }
+    }
+  ]
+}
