@@ -1,4 +1,7 @@
 import 'package:provider/single_child_widget.dart';
 
-// Meizar: register the module's providers here so other branches can work independently.
+// Pure tariff calculator is upstream of detail and overview.
+final tariffProviders = <SingleChildWidget>[];
+
+// Meizar: register catalog and creation providers here.
 final creationProviders = <SingleChildWidget>[];

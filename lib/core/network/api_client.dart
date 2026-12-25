@@ -1,11 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-abstract interface class TokenStore {
-  Future<String?> read();
-  Future<void> write(String token);
-  Future<void> clear();
-}
+import 'session_lifecycle.dart';
+
+export 'session_lifecycle.dart' show TokenStore;
 
 class SecureTokenStore implements TokenStore {
   final _storage = const FlutterSecureStorage();
@@ -30,12 +28,15 @@ class ApiError implements Exception {
 
 class ApiClient {
   ApiClient(
-    this.tokens, {
+    TokenStore tokens, {
+    SessionLifecycle? session,
     String baseUrl = const String.fromEnvironment(
       'API_BASE_URL',
       defaultValue: 'http://10.0.2.2:3000/api',
     ),
-  }) : dio = Dio(
+  }) : _session = session ?? SessionLifecycle(tokens),
+       _ownsSession = session == null,
+       dio = Dio(
          BaseOptions(
            baseUrl: baseUrl.replaceFirst(RegExp(r'/+$'), ''),
            connectTimeout: const Duration(seconds: 5),
@@ -45,8 +46,14 @@ class ApiClient {
          ),
        );
 
-  final TokenStore tokens;
+  final SessionLifecycle _session;
+  final bool _ownsSession;
   final Dio dio;
+
+  void close() {
+    dio.close(force: true);
+    if (_ownsSession) _session.dispose();
+  }
 
   Future<T> request<T>(
     String path, {
@@ -59,7 +66,8 @@ class ApiClient {
     if (!path.startsWith('/') || path.startsWith('//')) {
       throw ArgumentError('Gunakan path API relatif berawalan /.');
     }
-    final token = authenticated ? await tokens.read() : null;
+    final session = authenticated ? await _session.snapshot() : null;
+    final token = session?.token;
     if (authenticated && (token == null || token.isEmpty)) {
       throw const ApiError('UNAUTHORIZED', 'Silakan masuk kembali.', 401);
     }
@@ -85,8 +93,8 @@ class ApiClient {
       return data;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      if (status == 401 && token != null && token == await tokens.read()) {
-        await tokens.clear();
+      if (status == 401 && session != null) {
+        await _session.expire(session);
       }
       final body = e.response?.data;
       final error = body is Map ? body['error'] : null;

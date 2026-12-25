@@ -45,11 +45,12 @@ class SparkApp extends StatelessWidget {
         if (settings.name != AppRoutes.parkingDetail) return null;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => ParkingDetailPage(
-            parkingSessionId: settings.arguments is String
-                ? settings.arguments as String
-                : null,
-          ),
+          builder: (_) {
+            final id = routeId(settings.arguments);
+            return id == null
+                ? const InvalidRouteArguments()
+                : ParkingDetailPage(parkingSessionId: id);
+          },
         );
       },
     );

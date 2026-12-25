@@ -88,7 +88,13 @@ class _FoundationPageState extends State<FoundationPage> {
                 onTap: () => Navigator.pushNamed(
                   context,
                   entry.key,
-                  arguments: entry.key == AppRoutes.findVehicle ? 's1' : null,
+                  arguments: switch (entry.key) {
+                    AppRoutes.findVehicle => 's1',
+                    AppRoutes.statistics => const HistoryFilters(
+                      vehicleId: 'v1',
+                    ),
+                    _ => null,
+                  },
                 ),
               ),
           ],

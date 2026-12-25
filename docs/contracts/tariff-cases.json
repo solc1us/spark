@@ -1,0 +1,10 @@
+[
+  {"name":"free","elapsedSeconds":10800,"tariff":{"type":"free"},"expectedRupiah":0},
+  {"name":"flat","elapsedSeconds":10800,"tariff":{"type":"flat","flatFee":7000},"expectedRupiah":7000},
+  {"name":"hourly at start","elapsedSeconds":0,"tariff":{"type":"hourly","firstHour":5000,"nextHour":4000},"expectedRupiah":5000},
+  {"name":"exactly 60 minutes","elapsedSeconds":3600,"tariff":{"type":"hourly","firstHour":5000,"nextHour":4000},"expectedRupiah":5000},
+  {"name":"60 minutes and one second","elapsedSeconds":3601,"tariff":{"type":"hourly","firstHour":5000,"nextHour":4000},"expectedRupiah":9000},
+  {"name":"exactly 120 minutes","elapsedSeconds":7200,"tariff":{"type":"hourly","firstHour":5000,"nextHour":4000},"expectedRupiah":9000},
+  {"name":"2 hours 35 minutes","elapsedSeconds":9300,"tariff":{"type":"hourly","firstHour":5000,"nextHour":4000},"expectedRupiah":13000},
+  {"name":"capped","elapsedSeconds":36000,"tariff":{"type":"hourly","firstHour":5000,"nextHour":4000,"maxPerSession":30000},"expectedRupiah":30000}
+]

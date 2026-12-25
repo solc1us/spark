@@ -3,6 +3,10 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '@prisma/client';
 import request from 'supertest';
+import {
+  parkingSessionSelect,
+  toParkingSessionResponse,
+} from '../src/common/parking-session-response';
 import { configureApp } from '../src/configure-app';
 import { PrismaService } from '../src/prisma/prisma.service';
 
@@ -51,6 +55,30 @@ test('seed has indoor and outdoor sessions, photos and an empty account', async 
     include: { sessions: true },
   });
   expect(user.sessions).toHaveLength(0);
+});
+
+test('shared session projection maps seeded Prisma relations without private fields', async () => {
+  const rows = await db.parkingSession.findMany({
+    where: { userId: 'u1', id: { in: ['s1', 's2'] } },
+    select: parkingSessionSelect,
+    orderBy: { id: 'asc' },
+  });
+  const sessions = rows.map(toParkingSessionResponse);
+  expect(
+    sessions.map(({ placeName, status, tariff }) => [
+      placeName,
+      status,
+      tariff.type,
+    ]),
+  ).toEqual([
+    ['Mall Contoh', 'active', 'hourly'],
+    ['Taman Contoh', 'completed', 'flat'],
+  ]);
+  expect(sessions[0].photos.map(({ kind }) => kind)).toEqual([
+    'vehicle',
+    'landmark',
+  ]);
+  expect(JSON.stringify(rows)).not.toMatch(/userId|storageKey|passwordHash/);
 });
 
 const sample: Prisma.ParkingSessionUncheckedCreateInput = {

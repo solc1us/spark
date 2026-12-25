@@ -1,15 +1,7 @@
 import { Injectable, Module } from '@nestjs/common';
 import { pending } from '../../common/api-error';
 
-type Tariff =
-  | { type: 'free' }
-  | { type: 'flat'; flatFee: number }
-  | {
-      type: 'hourly';
-      firstHour: number;
-      nextHour: number;
-      maxPerSession?: number;
-    };
+import type { Tariff } from '../../common/tariff';
 
 @Injectable()
 export class TariffService {

@@ -63,11 +63,43 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (status === 404) {
       return new ApiError(404, 'NOT_FOUND', 'Data tidak ditemukan.');
     }
+    if (status === 403) {
+      return new ApiError(403, 'FORBIDDEN', 'Akses ditolak.');
+    }
+    if (status === 409) {
+      return new ApiError(409, 'CONFLICT', 'Terjadi konflik data.');
+    }
+    if (status === 503) {
+      return new ApiError(
+        503,
+        'SERVICE_UNAVAILABLE',
+        'Layanan belum tersedia.',
+      );
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002') {
+        return new ApiError(409, 'CONFLICT', 'Data sudah tersedia.');
+      }
+      if (error.code === 'P2025') {
+        return new ApiError(404, 'NOT_FOUND', 'Data tidak ditemukan.');
+      }
+      if (['P1001', 'P1002', 'P1017', 'P2024'].includes(error.code)) {
+        return new ApiError(
+          503,
+          'DATABASE_UNAVAILABLE',
+          'Database belum tersedia.',
+        );
+      }
+    }
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
+      error instanceof Prisma.PrismaClientInitializationError &&
+      ['P1001', 'P1002', 'P1017'].includes(error.errorCode ?? '')
     ) {
-      return new ApiError(409, 'CONFLICT', 'Data sudah tersedia.');
+      return new ApiError(
+        503,
+        'DATABASE_UNAVAILABLE',
+        'Database belum tersedia.',
+      );
     }
     return new ApiError(
       500,

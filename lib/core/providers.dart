@@ -8,9 +8,16 @@ import '../features/parking_detail/providers.dart';
 import '../features/overview/providers.dart';
 import '../state/app_state.dart';
 import 'network/api_client.dart';
+import 'network/session_lifecycle.dart';
 import 'models/contracts.dart';
+import 'models/modules.dart';
 
 class ParkingDraftProvider extends ChangeNotifier {
+  ParkingDraftProvider([this._session]) {
+    _session?.addListener(clear);
+  }
+
+  final SessionLifecycle? _session;
   ParkingDraft? _draft;
   ParkingDraft? get draft => _draft;
   void start() {
@@ -25,9 +32,27 @@ class ParkingDraftProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Form/capture/confirmation keep this instance on Back; cancel the whole
+  // flow explicitly with clear(). A failed request leaves the draft intact.
+  Future<ParkingSession> submit(ParkingCreator creator) async {
+    final submitted = _draft;
+    if (submitted == null) throw StateError('Mulai draft terlebih dahulu.');
+    final session = await creator.createSession(submitted);
+    if (identical(_draft, submitted)) clear();
+    return session;
+  }
+
   void clear() {
+    if (_draft == null) return;
     _draft = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _session?.removeListener(clear);
+    _draft = null;
+    super.dispose();
   }
 }
 
@@ -40,12 +65,22 @@ class SparkProviders extends StatelessWidget {
     providers: [
       ChangeNotifierProvider(create: (_) => AppState()),
       Provider<TokenStore>(create: (_) => SecureTokenStore()),
-      Provider<ApiClient>(
-        create: (context) => ApiClient(context.read<TokenStore>()),
-        dispose: (_, client) => client.dio.close(force: true),
+      ChangeNotifierProvider(
+        create: (context) => SessionLifecycle(context.read<TokenStore>()),
       ),
-      ChangeNotifierProvider(create: (_) => ParkingDraftProvider()),
+      Provider<ApiClient>(
+        create: (context) => ApiClient(
+          context.read<TokenStore>(),
+          session: context.read<SessionLifecycle>(),
+        ),
+        dispose: (_, client) => client.close(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) =>
+            ParkingDraftProvider(context.read<SessionLifecycle>()),
+      ),
       ...accountProviders,
+      ...tariffProviders,
       ...detailProviders,
       ...overviewProviders,
       ...creationProviders,

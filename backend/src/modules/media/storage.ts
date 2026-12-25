@@ -7,7 +7,7 @@ type PhotoKind = 'vehicle' | 'landmark';
 @Injectable()
 export class PhotoStorage {
   async save(
-    _file: { buffer: Buffer; mimetype: string },
+    _file: Pick<Express.Multer.File, 'buffer' | 'mimetype'>,
     _kind: PhotoKind,
   ): Promise<{
     kind: PhotoKind;
