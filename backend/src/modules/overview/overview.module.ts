@@ -1,17 +1,9 @@
-import { Controller, Module, Get } from '@nestjs/common';
-import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { pending } from '../../common/api-error';
+import { Module } from '@nestjs/common';
+import { OverviewController } from './overview.controller';
+import { OverviewService } from './overview.service';
 
-@ApiTags('overview')
-@ApiResponse({ status: 501, description: 'Modul belum diimplementasikan.' })
-@ApiBearerAuth()
-@Controller('sessions')
-class OverviewController {
-  @Get()
-  list(): never {
-    return pending();
-  }
-}
-
-@Module({ controllers: [OverviewController] })
+@Module({
+  controllers: [OverviewController],
+  providers: [OverviewService],
+})
 export class OverviewModule {}
