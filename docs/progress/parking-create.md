@@ -8,5 +8,7 @@
   daftar kosong atau gagal dimuat; koneksi ke form UAS menunggu integrasi.
 - API katalog kota dan mall menyediakan data dari database, dengan validasi
   kota dan pengujian tanpa koneksi database.
+- Komponen pilihan kota mengambil katalog melalui API dan mereset mall saat
+  kota berubah; koneksi ke form UAS menunggu integrasi.
 - Form tarif, penyimpanan sesi, dan integrasi dengan modul lain belum dikerjakan.
 - Pengujian backend memerlukan dependensi dan Prisma Client yang sudah dibuat.
