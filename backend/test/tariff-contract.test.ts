@@ -29,6 +29,55 @@ test('shared tariff fixtures contain all Phase 2 boundary inputs in integer unit
   );
 });
 
+describe('TariffService', () => {
+  const service = new TariffService();
+
+  test.each(cases)('$name', ({ tariff, elapsedSeconds, expectedRupiah }) => {
+    expect(service.calculateCost(tariff, elapsedSeconds)).toBe(expectedRupiah);
+  });
+
+  test('applies a cap below the first-hour fee', () => {
+    expect(
+      service.calculateCost(
+        { type: 'hourly', firstHour: 5000, nextHour: 4000, maxPerSession: 0 },
+        0,
+      ),
+    ).toBe(0);
+  });
+
+  test('rejects negative and fractional values', () => {
+    expect(() => service.calculateCost({ type: 'free' }, -1)).toThrow(
+      RangeError,
+    );
+    expect(() => service.calculateCost({ type: 'free' }, 0.5)).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      service.calculateCost({ type: 'flat', flatFee: -1 }, 0),
+    ).toThrow(RangeError);
+    expect(() =>
+      service.calculateCost({ type: 'hourly', firstHour: 1, nextHour: -1 }, 0),
+    ).toThrow(RangeError);
+    expect(() =>
+      service.calculateCost(
+        { type: 'hourly', firstHour: 1, nextHour: 1, maxPerSession: -1 },
+        0,
+      ),
+    ).toThrow(RangeError);
+  });
+
+  test('the application provides the real calculator', async () => {
+    const { app } = await buildTestApp();
+    try {
+      expect(app.get(TariffService).calculateCost(cases[4].tariff, 3601)).toBe(
+        9000,
+      );
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 test('media and tariff services can be overridden without implementing either feature', async () => {
   const calculateCost: CalculateCost = jest.fn().mockReturnValue(9000);
   const photo = Buffer.from('fixture');
