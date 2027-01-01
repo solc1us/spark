@@ -14,3 +14,8 @@
   tempat yang tidak lagi relevan saat metode atau kategori berubah.
 - Form tarif, penyimpanan sesi, dan integrasi dengan modul lain belum dikerjakan.
 - Pengujian backend memerlukan dependensi dan Prisma Client yang sudah dibuat.
+
+## 2027-01-02
+
+- Komponen tempat menyediakan pilihan mall berdasarkan kota atau input nama
+  manual; integrasi ke form UAS belum dilakukan.
