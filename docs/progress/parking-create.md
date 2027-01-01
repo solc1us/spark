@@ -6,5 +6,7 @@
 - Delapan kasus tarif bersama, validasi input, dan registrasi provider diuji.
 - Komponen pilihan kendaraan menyimpan pilihan pada draft UAS dan menangani
   daftar kosong atau gagal dimuat; koneksi ke form UAS menunggu integrasi.
+- API katalog kota dan mall menyediakan data dari database, dengan validasi
+  kota dan pengujian tanpa koneksi database.
 - Form tarif, penyimpanan sesi, dan integrasi dengan modul lain belum dikerjakan.
 - Pengujian backend memerlukan dependensi dan Prisma Client yang sudah dibuat.
