@@ -19,3 +19,5 @@
 
 - Komponen tempat menyediakan pilihan mall berdasarkan kota atau input nama
   manual; integrasi ke form UAS belum dilakukan.
+- Komponen lingkungan dan area menyimpan indoor/outdoor, lantai atau kode area,
+  zona, dan pilar pada draft UAS.
