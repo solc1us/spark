@@ -10,5 +10,7 @@
   kota dan pengujian tanpa koneksi database.
 - Komponen pilihan kota mengambil katalog melalui API dan mereset mall saat
   kota berubah; koneksi ke form UAS menunggu integrasi.
+- Komponen metode dan kategori memperbarui draft serta membersihkan pilihan
+  tempat yang tidak lagi relevan saat metode atau kategori berubah.
 - Form tarif, penyimpanan sesi, dan integrasi dengan modul lain belum dikerjakan.
 - Pengujian backend memerlukan dependensi dan Prisma Client yang sudah dibuat.
