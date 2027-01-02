@@ -12,7 +12,7 @@
   kota berubah; koneksi ke form UAS menunggu integrasi.
 - Komponen metode dan kategori memperbarui draft serta membersihkan pilihan
   tempat yang tidak lagi relevan saat metode atau kategori berubah.
-- Form tarif, penyimpanan sesi, dan integrasi dengan modul lain belum dikerjakan.
+- Penyimpanan sesi dan integrasi dengan modul lain belum dikerjakan.
 - Pengujian backend memerlukan dependensi dan Prisma Client yang sudah dibuat.
 
 ## 2027-01-02
@@ -23,3 +23,5 @@
   zona, dan pilar pada draft UAS.
 - Komponen catatan dan durasi pengingat menyimpan input opsional di draft,
   dengan validasi menit positif; integrasi ke form UAS belum dilakukan.
+- Komponen tarif mendukung gratis, tetap, dan progresif dengan batas opsional;
+  estimasi awal memakai kalkulator, integrasi ke form UAS belum dilakukan.
