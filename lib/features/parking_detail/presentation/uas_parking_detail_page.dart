@@ -152,8 +152,70 @@ class _UasParkingDetailPageState extends State<UasParkingDetailPage> {
             ],
           ),
         ),
+        if (session.status == 'active') ...[
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => _completeSession(session),
+              child: const Text('Selesai Parkir'),
+            ),
+          ),
+        ],
       ],
     );
+  }
+
+  Future<void> _completeSession(ParkingSession session) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Selesaikan parkir?'),
+        content: const Text('Apakah kendaraan sudah ditemukan dan diambil?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Selesai'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final completed = await context
+          .read<ParkingDetail>()
+          .completeSession(session.id);
+
+      if (!mounted) return;
+
+      final reminderCancelled = await context
+          .read<ReminderScheduler>()
+          .cancelReminder(session.id);
+
+      if (!mounted) return;
+
+      setState(() => _session = Future.value(completed));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            reminderCancelled
+                ? 'Parkir selesai.'
+                : 'Parkir selesai, tetapi pengingat belum berhasil dibatalkan.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sesi parkir gagal diselesaikan.')),
+      );
+    }
   }
 
   Widget _photo(BuildContext context, ParkingSession session) {
