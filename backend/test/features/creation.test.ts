@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { parseCreateSessionPayload } from '../../src/modules/parking-create/parking-create-payload';
+import { validateCreateReferences } from '../../src/modules/parking-create/parking-create-references';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { buildTestApp, expectPending, operations } from '../support/app';
 
@@ -120,7 +122,7 @@ test('POST /sessions remains a Phase 1 placeholder', async () => {
   await expectPending(fixture.app, 'POST /sessions');
 });
 
-describe('session payload validation', () => {
+describe('session creation validation', () => {
   const mallPayload = {
     vehicleId: 'v1',
     cityId: 'c1',
@@ -163,6 +165,122 @@ describe('session payload validation', () => {
         }),
       ),
     ).toMatchObject({ mode: 'free', placeName: 'Tepi jalan' });
+  });
+
+  describe('session reference validation', () => {
+    const payload = parseCreateSessionPayload(
+      JSON.stringify({
+        vehicleId: 'v1',
+        cityId: 'c1',
+        mode: 'structured',
+        category: 'mall',
+        placeId: 'm1',
+        environment: 'indoor',
+        latitude: -6.9,
+        longitude: 107.6,
+        locationSource: 'manual',
+        tariff: { type: 'free' },
+      }),
+    );
+    let tx: PrismaService;
+
+    beforeEach(() => {
+      tx = new PrismaService(
+        new ConfigService({
+          DATABASE_URL: 'postgresql://unused@127.0.0.1/spark_unit',
+        }),
+      );
+      jest.spyOn(tx, '$queryRaw').mockResolvedValue([{ archivedAt: null }]);
+      jest.spyOn(tx.parkingSession, 'count').mockResolvedValue(0);
+      jest.spyOn(tx.city, 'count').mockResolvedValue(1);
+      jest.spyOn(tx.parkingPlace, 'count').mockResolvedValue(1);
+    });
+
+    afterEach(async () => {
+      jest.restoreAllMocks();
+      await tx.$disconnect();
+    });
+
+    test('locks the owned vehicle and checks active session, city, and mall', async () => {
+      await expect(
+        validateCreateReferences(tx, 'u1', payload),
+      ).resolves.toBeUndefined();
+      expect(tx.$queryRaw).toHaveBeenCalledWith(
+        expect.arrayContaining([expect.stringContaining('FOR UPDATE')]),
+        'v1',
+        'u1',
+      );
+      expect(tx.parkingSession.count).toHaveBeenCalledWith({
+        where: { userId: 'u1', vehicleId: 'v1', status: 'active' },
+      });
+      expect(tx.city.count).toHaveBeenCalledWith({ where: { id: 'c1' } });
+      expect(tx.parkingPlace.count).toHaveBeenCalledWith({
+        where: { id: 'm1', cityId: 'c1', category: 'mall' },
+      });
+    });
+
+    test("rejects a missing or another user's vehicle without checking other data", async () => {
+      jest.mocked(tx.$queryRaw).mockResolvedValueOnce([]);
+      await expect(
+        validateCreateReferences(tx, 'u2', payload),
+      ).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+        status: 404,
+      });
+      expect(tx.parkingSession.count).not.toHaveBeenCalled();
+      expect(tx.city.count).not.toHaveBeenCalled();
+    });
+
+    test('rejects archived vehicles and vehicles with an active session', async () => {
+      jest
+        .mocked(tx.$queryRaw)
+        .mockResolvedValueOnce([{ archivedAt: new Date() }]);
+      await expect(
+        validateCreateReferences(tx, 'u1', payload),
+      ).rejects.toMatchObject({
+        code: 'CONFLICT',
+        status: 409,
+      });
+      expect(tx.parkingSession.count).not.toHaveBeenCalled();
+
+      jest.mocked(tx.parkingSession.count).mockResolvedValueOnce(1);
+      await expect(
+        validateCreateReferences(tx, 'u1', payload),
+      ).rejects.toMatchObject({
+        code: 'CONFLICT',
+        status: 409,
+      });
+      expect(tx.city.count).not.toHaveBeenCalled();
+    });
+
+    test('rejects an unavailable city or mall from a different city', async () => {
+      jest.mocked(tx.city.count).mockResolvedValueOnce(0);
+      await expect(
+        validateCreateReferences(tx, 'u1', payload),
+      ).rejects.toMatchObject({
+        code: 'INVALID_INPUT',
+        status: 422,
+      });
+      expect(tx.parkingPlace.count).not.toHaveBeenCalled();
+
+      jest.mocked(tx.parkingPlace.count).mockResolvedValueOnce(0);
+      await expect(
+        validateCreateReferences(tx, 'u1', payload),
+      ).rejects.toMatchObject({
+        code: 'INVALID_INPUT',
+        status: 422,
+      });
+    });
+
+    test('does not request a mall for a manual place', async () => {
+      await validateCreateReferences(tx, 'u1', {
+        ...payload,
+        category: 'event',
+        placeId: null,
+        placeName: 'Lapangan',
+      });
+      expect(tx.parkingPlace.count).not.toHaveBeenCalled();
+    });
   });
 
   test('accepts coordinate limits and a zero hourly cap', () => {

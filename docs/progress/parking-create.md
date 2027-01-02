@@ -29,3 +29,6 @@
   draft yang sama ke route foto UAS. Route dari dashboard belum disambungkan.
 - Validasi payload pembuatan sesi di backend disiapkan dan diuji. Endpoint
   penyimpanan, pemeriksaan database, dan unggah foto belum dihubungkan.
+- Pemeriksaan kendaraan milik pengguna, status arsip/sesi aktif, kota, dan
+  mall disiapkan untuk transaksi pembuatan sesi. Endpoint belum dihubungkan;
+  penguncian kendaraan juga perlu dikoordinasikan dengan modul kendaraan.
