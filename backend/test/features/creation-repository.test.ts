@@ -238,8 +238,7 @@ test('does not insert if the vehicle is unavailable', async () => {
   await expect(
     repository.create('u1', payload, vehiclePhoto),
   ).rejects.toMatchObject({
-    code: 'NOT_FOUND',
-    status: 404,
+    original: expect.objectContaining({ code: 'NOT_FOUND', status: 404 }),
   });
   expect(tx.parkingSession.create).not.toHaveBeenCalled();
 });
@@ -248,9 +247,11 @@ test('propagates database failures without returning a session', async () => {
   tx.parkingSession.create.mockRejectedValueOnce(
     new Error('database unavailable'),
   );
-  await expect(repository.create('u1', payload, vehiclePhoto)).rejects.toThrow(
-    'database unavailable',
-  );
+  await expect(
+    repository.create('u1', payload, vehiclePhoto),
+  ).rejects.toMatchObject({
+    original: expect.objectContaining({ message: 'database unavailable' }),
+  });
 });
 
 test('rejects mismatched photo kinds before starting a transaction', async () => {

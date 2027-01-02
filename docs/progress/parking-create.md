@@ -33,5 +33,9 @@
   mall disiapkan untuk transaksi pembuatan sesi. Endpoint belum dihubungkan;
   penguncian kendaraan juga perlu dikoordinasikan dengan modul kendaraan.
 - Penyimpanan data sesi dan referensi foto dalam satu transaksi disiapkan.
-  Pengujian memakai database tiruan; unggah dan pembersihan file saat gagal
-  belum dihubungkan.
+  Pengujian memakai database tiruan; endpoint unggah belum dihubungkan.
+- Penyimpanan foto dan sesi disiapkan dengan pembersihan saat kegagalan yang
+  pasti. Jika hasil transaksi tidak diketahui, foto dipertahankan untuk
+  diperiksa melalui log agar sesi yang mungkin tersimpan tidak kehilangan foto.
+  Implementasi `PhotoStorage` perlu membersihkan file jika `save` gagal
+  sebelum mengembalikan referensi.
