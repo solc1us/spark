@@ -3,7 +3,7 @@ import request from 'supertest';
 import { parseCreateSessionPayload } from '../../src/modules/parking-create/parking-create-payload';
 import { validateCreateReferences } from '../../src/modules/parking-create/parking-create-references';
 import { PrismaService } from '../../src/prisma/prisma.service';
-import { buildTestApp, expectPending, operations } from '../support/app';
+import { buildTestApp, operations } from '../support/app';
 
 const city = {
   id: 'c1',
@@ -116,10 +116,6 @@ test('catalog endpoints remain protected by the real authentication guard', asyn
   } finally {
     await app.close();
   }
-});
-
-test('POST /sessions remains a Phase 1 placeholder', async () => {
-  await expectPending(fixture.app, 'POST /sessions');
 });
 
 describe('session creation validation', () => {
