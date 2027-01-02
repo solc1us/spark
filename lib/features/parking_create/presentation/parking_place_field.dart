@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/models/contracts.dart';
 import '../../../core/providers.dart';
 import '../data/catalog_client.dart';
+import 'parking_form_status.dart';
 
 class ParkingPlaceField extends StatefulWidget {
   const ParkingPlaceField({super.key});
@@ -73,26 +74,40 @@ class _ParkingPlaceFieldState extends State<ParkingPlaceField> {
       return const SizedBox.shrink();
     }
     if (_requestedCity == null) {
-      return const Text('Pilih kota terlebih dahulu.');
+      return const ParkingFormStatus(
+        message: 'Kota dan mall wajib dipilih.',
+        child: Text('Pilih kota terlebih dahulu.'),
+      );
     }
 
     return FutureBuilder<List<Mall>>(
       future: _malls,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const CircularProgressIndicator();
+          return const ParkingFormStatus(
+            message: 'Tunggu daftar mall selesai dimuat.',
+            child: CircularProgressIndicator(),
+          );
         }
         if (snapshot.hasError) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Gagal memuat mall: ${snapshot.error}'),
-              TextButton(onPressed: _retry, child: const Text('Coba lagi')),
-            ],
+          return ParkingFormStatus(
+            message: 'Muat ulang mall sebelum melanjutkan.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Gagal memuat mall: ${snapshot.error}'),
+                TextButton(onPressed: _retry, child: const Text('Coba lagi')),
+              ],
+            ),
           );
         }
         final malls = snapshot.requireData;
-        if (malls.isEmpty) return const Text('Tidak ada mall di kota ini.');
+        if (malls.isEmpty) {
+          return const ParkingFormStatus(
+            message: 'Mall wajib dipilih.',
+            child: Text('Tidak ada mall di kota ini.'),
+          );
+        }
 
         final selectedId = malls.any((mall) => mall.id == draft.placeId)
             ? draft.placeId

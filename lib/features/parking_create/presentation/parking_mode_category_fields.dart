@@ -38,6 +38,8 @@ class ParkingModeCategoryFields extends StatelessWidget {
             DropdownMenuItem(value: 'structured', child: Text('Terstruktur')),
             DropdownMenuItem(value: 'free', child: Text('Bebas')),
           ],
+          validator: (value) =>
+              value == null ? 'Pilih metode pencatatan.' : null,
           onChanged: (value) {
             if (value != null && value != draft.mode) {
               provider.edit((draft) {
@@ -66,6 +68,8 @@ class ParkingModeCategoryFields extends StatelessWidget {
               DropdownMenuItem(value: 'event', child: Text('Event')),
               DropdownMenuItem(value: 'other', child: Text('Lainnya')),
             ],
+            validator: (value) =>
+                value == null ? 'Pilih kategori tempat.' : null,
             onChanged: (value) {
               if (value != null && value != draft.category) {
                 provider.edit((draft) {

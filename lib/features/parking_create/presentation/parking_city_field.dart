@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/models/contracts.dart';
 import '../../../core/providers.dart';
 import '../data/catalog_client.dart';
+import 'parking_form_status.dart';
 
 class ParkingCityField extends StatefulWidget {
   const ParkingCityField({super.key});
@@ -45,19 +46,30 @@ class _ParkingCityFieldState extends State<ParkingCityField> {
       future: _cities,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const CircularProgressIndicator();
+          return const ParkingFormStatus(
+            message: 'Tunggu daftar kota selesai dimuat.',
+            child: CircularProgressIndicator(),
+          );
         }
         if (snapshot.hasError) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Gagal memuat kota: ${snapshot.error}'),
-              TextButton(onPressed: _retry, child: const Text('Coba lagi')),
-            ],
+          return ParkingFormStatus(
+            message: 'Muat ulang kota sebelum melanjutkan.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Gagal memuat kota: ${snapshot.error}'),
+                TextButton(onPressed: _retry, child: const Text('Coba lagi')),
+              ],
+            ),
           );
         }
         final cities = snapshot.requireData;
-        if (cities.isEmpty) return const Text('Belum ada kota tersedia.');
+        if (cities.isEmpty) {
+          return const ParkingFormStatus(
+            message: 'Kota wajib dipilih.',
+            child: Text('Belum ada kota tersedia.'),
+          );
+        }
 
         final selectedId = cities.any((city) => city.id == draft.cityId)
             ? draft.cityId
@@ -72,6 +84,7 @@ class _ParkingCityFieldState extends State<ParkingCityField> {
                 ? 'Kota tidak tersedia. Pilih kota lain.'
                 : null,
           ),
+          validator: (value) => value == null ? 'Pilih kota.' : null,
           items: [
             for (final city in cities)
               DropdownMenuItem(value: city.id, child: Text(city.name)),
