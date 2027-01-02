@@ -32,3 +32,6 @@
 - Pemeriksaan kendaraan milik pengguna, status arsip/sesi aktif, kota, dan
   mall disiapkan untuk transaksi pembuatan sesi. Endpoint belum dihubungkan;
   penguncian kendaraan juga perlu dikoordinasikan dengan modul kendaraan.
+- Penyimpanan data sesi dan referensi foto dalam satu transaksi disiapkan.
+  Pengujian memakai database tiruan; unggah dan pembersihan file saat gagal
+  belum dihubungkan.
