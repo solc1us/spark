@@ -42,3 +42,5 @@
   WebP hingga 10 MiB per foto dan payload hingga 128 KiB. Validasi foto baru
   memeriksa tipe dan signature awal; autentikasi dan penyimpanan foto asli
   masih placeholder. Pengujian memakai layanan tiruan.
+- Flutter menyiapkan payload multipart dan memvalidasi draft serta berkas
+  sebelum dikirim. Pengiriman ke endpoint dan pengingat belum dihubungkan.
