@@ -4,15 +4,12 @@ import {
   Get,
   HttpCode,
   Module,
-  Post
+  Post,
+  Req
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiResponse,
-  ApiTags
-} from '@nestjs/swagger';
 
-import { pending } from '../../common/api-error';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import type { AuthenticatedRequest } from './authenticated-request';
 import { LoginDto, RegisterDto } from './auth.dto';
 import { AuthService } from './auth.service';
 import { Public } from './require-user.guard';
@@ -36,13 +33,9 @@ class AuthController {
   }
 
   @ApiBearerAuth()
-  @ApiResponse({
-    status: 501,
-    description: 'Modul belum diimplementasikan.'
-  })
   @Get('me')
-  me(): never {
-    return pending();
+  async me(@Req() req: AuthenticatedRequest) {
+    return { data: await this.auth.me(req.user.id) };
   }
 }
 

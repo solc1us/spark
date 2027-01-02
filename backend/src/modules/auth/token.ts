@@ -30,3 +30,26 @@ export function signUser(
     }
   );
 }
+
+export function verifyUser(
+  config: ConfigService,
+  token: string
+): string {
+  const payload = new JwtService().verify<{
+    sub?: unknown;
+    exp?: unknown;
+  }>(token, {
+    secret: jwtSecret(config),
+    algorithms: ['HS256']
+  });
+
+  if (
+    typeof payload.sub !== 'string' ||
+    !payload.sub ||
+    typeof payload.exp !== 'number'
+  ) {
+    throw new Error('Invalid token claims');
+  }
+
+  return payload.sub;
+}

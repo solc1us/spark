@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { Prisma } from '@prisma/client';
+import { JwtService } from '@nestjs/jwt';
 
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { buildTestApp } from '../support/app';
@@ -48,8 +49,7 @@ afterAll(async () => {
   }
 });
 
-const server = () =>
-  request(fixture.app.getHttpServer());
+const server = () => request(fixture.app.getHttpServer());
 
 test('register normalizes email, hashes password and returns no hash', async () => {
   const res = await server()
@@ -126,4 +126,54 @@ test('invalid registration returns 422; duplicate email returns 409', async () =
       password
     })
     .expect(409);
+});
+
+test('real guard accepts signed token and rejects forged or expired token', async () => {
+  const res = await server()
+    .post('/api/auth/login')
+    .send({
+      email: user.email,
+      password
+    })
+    .expect(200);
+
+  const token = res.body.data.token as string;
+
+  findUnique.mockResolvedValueOnce(user);
+
+  await server()
+    .get('/api/auth/me')
+    .set('Authorization', `Bearer ${token}`)
+    .expect(200, { data: user });
+
+  await server()
+    .get('/api/auth/me')
+    .set('Authorization', 'Bearer invalid')
+    .expect(401);
+
+  const expired = new JwtService().sign(
+    { sub: user.id },
+    {
+      secret: process.env.JWT_SECRET!,
+      expiresIn: -1
+    }
+  );
+
+  await server()
+    .get('/api/auth/me')
+    .set('Authorization', `Bearer ${expired}`)
+    .expect(401);
+
+  const forged = new JwtService().sign(
+    { sub: user.id },
+    {
+      secret: 'different-key',
+      expiresIn: 60
+    }
+  );
+
+  await server()
+    .get('/api/auth/me')
+    .set('Authorization', `Bearer ${forged}`)
+    .expect(401);
 });

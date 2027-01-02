@@ -34,10 +34,7 @@ export class AuthService {
 
     jwtSecret(this.config);
 
-    const passwordHash = await bcrypt.hash(
-      input.password,
-      12
-    );
+    const passwordHash = await bcrypt.hash(input.password, 12);
 
     const user = await this.db.user.create({
       data: {
@@ -56,9 +53,7 @@ export class AuthService {
 
   async login(input: LoginDto) {
     const row = await this.db.user.findUnique({
-      where: {
-        email: input.email
-      },
+      where: { email: input.email },
       select: {
         ...userSelect,
         passwordHash: true
@@ -87,5 +82,22 @@ export class AuthService {
       user,
       token: signUser(this.config, user.id)
     };
+  }
+
+  async me(id: string) {
+    const user = await this.db.user.findUnique({
+      where: { id },
+      select: userSelect
+    });
+
+    if (!user) {
+      throw new ApiError(
+        401,
+        'UNAUTHORIZED',
+        'Silakan masuk kembali.'
+      );
+    }
+
+    return user;
   }
 }
