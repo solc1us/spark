@@ -27,3 +27,5 @@
   estimasi awal memakai kalkulator.
 - Halaman form UAS menggabungkan komponen, memvalidasi input, dan meneruskan
   draft yang sama ke route foto UAS. Route dari dashboard belum disambungkan.
+- Validasi payload pembuatan sesi di backend disiapkan dan diuji. Endpoint
+  penyimpanan, pemeriksaan database, dan unggah foto belum dihubungkan.

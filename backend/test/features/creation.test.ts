@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { parseCreateSessionPayload } from '../../src/modules/parking-create/parking-create-payload';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { buildTestApp, expectPending, operations } from '../support/app';
 
@@ -117,4 +118,120 @@ test('catalog endpoints remain protected by the real authentication guard', asyn
 
 test('POST /sessions remains a Phase 1 placeholder', async () => {
   await expectPending(fixture.app, 'POST /sessions');
+});
+
+describe('session payload validation', () => {
+  const mallPayload = {
+    vehicleId: 'v1',
+    cityId: 'c1',
+    mode: 'structured',
+    category: 'mall',
+    placeId: 'm1',
+    environment: 'indoor',
+    latitude: -6.914744,
+    longitude: 107.60981,
+    locationSource: 'manual',
+    tariff: { type: 'hourly', firstHour: 5000, nextHour: 4000 },
+    reminderMinutes: 45,
+  };
+
+  test('accepts a mall, manual place, and free mode', () => {
+    expect(
+      parseCreateSessionPayload(JSON.stringify(mallPayload)),
+    ).toMatchObject({ ...mallPayload, placeName: null, notes: null });
+    expect(
+      parseCreateSessionPayload(
+        JSON.stringify({
+          ...mallPayload,
+          category: 'event',
+          placeId: null,
+          placeName: 'Lapangan',
+          tariff: { type: 'flat', flatFee: 2147483647 },
+        }),
+      ),
+    ).toMatchObject({ category: 'event', placeName: 'Lapangan' });
+    expect(
+      parseCreateSessionPayload(
+        JSON.stringify({
+          ...mallPayload,
+          mode: 'free',
+          category: null,
+          placeId: null,
+          placeName: 'Tepi jalan',
+          tariff: { type: 'free' },
+          reminderMinutes: null,
+        }),
+      ),
+    ).toMatchObject({ mode: 'free', placeName: 'Tepi jalan' });
+  });
+
+  test('accepts coordinate limits and a zero hourly cap', () => {
+    expect(
+      parseCreateSessionPayload(
+        JSON.stringify({
+          ...mallPayload,
+          latitude: 90,
+          longitude: -180,
+          tariff: {
+            type: 'hourly',
+            firstHour: 0,
+            nextHour: 0,
+            maxPerSession: 0,
+          },
+        }),
+      ),
+    ).toMatchObject({
+      latitude: 90,
+      longitude: -180,
+      tariff: { maxPerSession: 0 },
+    });
+  });
+
+  test.each([
+    ['missing vehicle', { vehicleId: '  ' }],
+    ['missing city', { cityId: null }],
+    ['mall without place', { placeId: null }],
+    ['manual place without name', { category: 'other', placeId: null }],
+    ['free with a category', { mode: 'free', placeId: null }],
+    ['invalid environment', { environment: 'unknown' }],
+    ['latitude out of range', { latitude: 90.01 }],
+    ['longitude out of range', { longitude: -180.01 }],
+    ['invalid location source', { locationSource: 'unknown' }],
+    ['invalid optional field', { notes: 123 }],
+    ['zero reminder', { reminderMinutes: 0 }],
+    ['fractional reminder', { reminderMinutes: 1.5 }],
+    [
+      'reminder beyond supported dates',
+      { reminderMinutes: Number.MAX_SAFE_INTEGER },
+    ],
+    ['negative tariff', { tariff: { type: 'flat', flatFee: -1 } }],
+    ['oversized tariff', { tariff: { type: 'flat', flatFee: 2147483648 } }],
+    ['fractional tariff', { tariff: { type: 'flat', flatFee: 1.5 } }],
+    ['missing hourly fee', { tariff: { type: 'hourly', firstHour: 100 } }],
+    [
+      'negative hourly cap',
+      {
+        tariff: {
+          type: 'hourly',
+          firstHour: 1,
+          nextHour: 1,
+          maxPerSession: -1,
+        },
+      },
+    ],
+    ['unexpected free tariff fee', { tariff: { type: 'free', flatFee: 1 } }],
+  ])('rejects %s', (_description, changes) => {
+    expect(() =>
+      parseCreateSessionPayload(JSON.stringify({ ...mallPayload, ...changes })),
+    ).toThrow(expect.objectContaining({ code: 'INVALID_INPUT', status: 422 }));
+  });
+
+  test.each([undefined, null, {}, '', '{', 'null', '[]'])(
+    'rejects malformed or non-object payload %p',
+    (raw) => {
+      expect(() => parseCreateSessionPayload(raw)).toThrow(
+        expect.objectContaining({ code: 'INVALID_INPUT', status: 422 }),
+      );
+    },
+  );
 });
