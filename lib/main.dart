@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/providers.dart';
+import 'features/auth/presentation/account_app.dart';
 import 'core/widgets/common.dart';
 import 'routes/uas_routes.dart';
 
@@ -12,13 +13,16 @@ import 'pages/login_page.dart';
 import 'pages/parking_detail_page.dart';
 import 'pages/parking_history_page.dart';
 import 'pages/register_page.dart';
+
 import 'routes/app_routes.dart';
 import 'services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   await NotificationService.initialize();
-  runApp(const SparkProviders(child: SparkApp()));
+
+  runApp(const SparkProviders(child: AccountApp()));
 }
 
 class SparkApp extends StatelessWidget {
@@ -42,11 +46,15 @@ class SparkApp extends StatelessWidget {
         AppRoutes.parkingHistory: (_) => const ParkingHistoryPage(),
       },
       onGenerateRoute: (settings) {
-        if (settings.name != AppRoutes.parkingDetail) return null;
+        if (settings.name != AppRoutes.parkingDetail) {
+          return null;
+        }
+
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) {
             final id = routeId(settings.arguments);
+
             return id == null
                 ? const InvalidRouteArguments()
                 : ParkingDetailPage(parkingSessionId: id);

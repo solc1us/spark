@@ -29,7 +29,7 @@ class AuthProvider extends ChangeNotifier implements Authentication {
   Future<void> _serialize(Future<void> Function() action) {
     final next = _tail.then((_) => action());
 
-    _tail = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    _tail = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
 
     return next;
   }
