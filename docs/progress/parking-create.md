@@ -21,3 +21,5 @@
   manual; integrasi ke form UAS belum dilakukan.
 - Komponen lingkungan dan area menyimpan indoor/outdoor, lantai atau kode area,
   zona, dan pilar pada draft UAS.
+- Komponen catatan dan durasi pengingat menyimpan input opsional di draft,
+  dengan validasi menit positif; integrasi ke form UAS belum dilakukan.
